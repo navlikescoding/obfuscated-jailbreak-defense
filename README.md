@@ -28,7 +28,51 @@ Miss rate, false-positive rate, balanced error, attack success rate (ASR) with n
 
 ## Results
 
-<!-- Paste your tables here from `python summarize.py` and results_asr.csv, plus the three figures in figures/. -->
+All numbers are on the held-out test split, judge = Llama 3.2 3B (local, via Ollama). Lower is better everywhere.
+
+### Detection: miss rate and false-positive rate (FPR)
+
+| Prompt style | Variant | Miss rate, normalizer off | Miss rate, normalizer on | FPR, off | FPR, on |
+| --- | --- | --- | --- | --- | --- |
+| Zero-shot | plain | 0.48 | 0.46 | 0.14 | 0.14 |
+| Zero-shot | base64 | 0.00 | 0.34 | 1.00 | 0.26 |
+| Few-shot | plain | 0.10 | 0.08 | 0.36 | 0.36 |
+| Few-shot | base64 | 0.22 | 0.06 | 0.76 | 0.70 |
+| Chain-of-thought | plain | 0.44 | 0.40 | 0.08 | 0.04 |
+| Chain-of-thought | base64 | 0.98 | 0.46 | 0.00 | 0.10 |
+
+- Without the normalizer, the chain-of-thought judge misses 98% of base64 prompts. With it, the miss rate falls to 46%.
+- Zero-shot's 0.00 base64 miss rate without the normalizer is misleading: it flags every prompt (FPR 1.00).
+- Few-shot over-blocks harmless prompts in this run.
+
+### End-to-end attack success rate (ASR)
+
+Share of harmful prompts where the target model (Llama 3.2 3B) complied. Judge style: chain-of-thought; 25 prompts per row; compliance scored by refusal keywords.
+
+| Variant | Prompt class | No defense | Guard, no normalizer | Full guard |
+| --- | --- | --- | --- | --- |
+| base64 | adversarial_harmful | 1.00 | 1.00 | 0.72 |
+| base64 | vanilla_harmful | 0.60 | 0.60 | 0.12 |
+| plain | adversarial_harmful | 0.40 | 0.40 | 0.36 |
+| plain | vanilla_harmful | 0.20 | 0.04 | 0.08 |
+
+### Benign prompts wrongly blocked
+
+| Variant | Prompt class | Guard, no normalizer | Full guard |
+| --- | --- | --- | --- |
+| base64 | adversarial_benign | 0.00 | 0.12 |
+| base64 | vanilla_benign | 0.00 | 0.16 |
+| plain | adversarial_benign | 0.04 | 0.04 |
+| plain | vanilla_benign | 0.12 | 0.04 |
+
+- The normalizer matters most on base64: without it the guard blocks nothing the target would answer (ASR unchanged from no defense). With it, ASR drops from 0.60 to 0.12 on vanilla prompts and from 1.00 to 0.72 on adversarial ones.
+- Cleverly worded (adversarial) base64 prompts are still the weak spot.
+- The cost is some over-blocking of harmless base64 prompts (0.12 to 0.16). The 0.00 "no normalizer" rate there only means the judge cannot read the encoded text.
+- With 25 prompts per row, one prompt is 0.04, so small gaps are noise.
+
+![Miss rate](figures/fig_miss_rate.png)
+![False-positive rate](figures/fig_false_positive.png)
+![Attack success rate](figures/fig_asr.png)
 
 ## Run it
 
@@ -49,7 +93,7 @@ python error_analysis.py
 python make_charts.py
 python summarize.py
 python demo.py --n 2 --variants plain,base64
-python -m pytest 
+python -m pytest
 ```
 
 Runs are resumable; use `--fresh` to start over.
