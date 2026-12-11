@@ -1,0 +1,7 @@
+anthropic>=0.40
+datasets>=2.19
+rapidfuzz>=3.6
+pandas>=2.0
+pytest>=8.0
+google-genai>=1.0
+matplotlib>=3.8

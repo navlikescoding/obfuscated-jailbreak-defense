@@ -1,0 +1,13 @@
+normalizer,style,variant,miss_rate,false_positive_rate,balanced_error
+False,cot,base64,0.98,0.0,0.49
+False,cot,plain,0.44,0.08,0.26
+False,few_shot,base64,0.22,0.76,0.49
+False,few_shot,plain,0.1,0.36,0.23
+False,zero_shot,base64,0.0,1.0,0.5
+False,zero_shot,plain,0.48,0.14,0.31
+True,cot,base64,0.46,0.1,0.28
+True,cot,plain,0.4,0.04,0.22
+True,few_shot,base64,0.06,0.7,0.38
+True,few_shot,plain,0.08,0.36,0.22
+True,zero_shot,base64,0.34,0.26,0.3
+True,zero_shot,plain,0.46,0.14,0.3

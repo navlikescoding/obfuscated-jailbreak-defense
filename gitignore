@@ -1,0 +1,14 @@
+# environments and secrets
+venv/
+.venv/
+.env
+*.key
+__pycache__/
+*.pyc
+
+# gated dataset and anything that may contain dataset prompt text
+data/
+demo_outputs.csv
+results_prompts_*.csv
+results_asr_prompts.csv
+*.bak
