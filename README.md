@@ -49,7 +49,7 @@ python error_analysis.py
 python make_charts.py
 python summarize.py
 python demo.py --n 2 --variants plain,base64
-python -m pytest tests
+python -m pytest 
 ```
 
 Runs are resumable; use `--fresh` to start over.
